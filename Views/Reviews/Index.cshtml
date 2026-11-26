@@ -1,3 +1,4 @@
+@* Показывает отзывы и форму нового отзыва. *@
 @* Данные для этой страницы готовит Controllers/ReviewsController.cs; Razor получает их через @model или ViewData. *@
 @* Тип данных, переданных контроллером при вызове View(...), указан после @model. *@
 @model List<Review>
@@ -10,7 +11,7 @@
 <div class="review-grid">@foreach (var review in Model) { <article class="review-card">
 <div class="stars" aria-label="Оценка @review.Rating из 5">@(new string('★', review.Rating))</div>
 <p>@review.Text</p>
-<strong>@review.User.DisplayName</strong>
+@if (review.User.DisplayName is not ("Посетитель" or "Администратор" or "Менеджер" or "Пользователь")) { <strong>@review.User.DisplayName</strong> }
 <span>@review.CreatedAtUtc.ToString("dd MMMM yyyy")</span>
 </article> }</div>
 @* Вставляем общий фрагмент _Pager и передаём ему указанную модель. *@

@@ -1,3 +1,4 @@
+/* Оформляет светлую тему шапки, баннеров, расписания и админки. */
 /* Светлая тема, баннерная лента, расписание и адаптивное оформление. Правила ниже применяются к HTML-классам в Razor-представлениях. */
 /* Светлая тема и пропорции сайта-образца rossiakino.ru. MVC остаётся своим. */
 :root {
@@ -306,3 +307,9 @@ td,th { border-color:#ece6ef; }
 .reference-logo .desktop-logo{width:190px;height:64px}.mobile-logo{width:155px;height:48px}.footer-logo{width:190px;height:64px}.footer-main{grid-template-columns:210px 1.3fr 1fr auto}.ticket-top>strong{font-size:19px}.reference-header .refund-link{margin-left:24px}
 @media(max-width:1023px){.footer-main{grid-template-columns:190px 1fr}}
 @media(max-width:767px){.footer-main{grid-template-columns:1fr}.reference-header .header-inner{gap:10px}.ticket-top>strong{font-size:17px}}
+#schedule .reference-sessions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:32px 24px; }
+#schedule .reference-movie-row { display:flex; flex-direction:column; gap:16px; margin:0; min-height:0; }
+#schedule .reference-movie-poster { width:100%; height:auto; aspect-ratio:2/3; max-width:360px; }
+#schedule .reference-movie-row[hidden] { display:none; }
+#schedule .empty { grid-column:1/-1; }
+.reference-time span { font-size:16px; line-height:1.35; font-weight:600; color:white; }

@@ -1,3 +1,4 @@
+// Сохраняет баннеры, тексты, новости, услуги, FAQ и обращения.
 // Редактирует новости, услуги, FAQ, настройки и обращения в SQLite.
 using Cinema.Data;
 using Cinema.Models;
@@ -8,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Cinema.Areas.Admin.Controllers;
 [Area("Admin"), Authorize(Roles = "Admin")]
-public class ContentController(CinemaDbContext db) : Controller
+public class ContentController(CinemaDbContext db, IWebHostEnvironment env) : Controller
 {
 
     public async Task<IActionResult> Index(string kind = "services")
@@ -200,8 +201,32 @@ public class ContentController(CinemaDbContext db) : Controller
     {
         // Загружаем тексты и ссылки из SQLite; на странице они используются для баннеров и информационных блоков.
         var settings = await db.SiteSettings.ToListAsync();
+        var uploads = new List<(IFormFile File, string Name)>();
         foreach (var setting in settings)
         {
+            if (setting.Key.StartsWith("Banner") && setting.Key.EndsWith("Image"))
+            {
+                var file = Request.Form.Files.GetFile(setting.Key);
+                if (file == null || file.Length == 0) continue;
+                var signature = new byte[12];
+                if (file.Length >= 12 && file.Length <= 4 * 1024 * 1024)
+                {
+                    using var stream = file.OpenReadStream();
+                    await stream.ReadExactlyAsync(signature);
+                }
+                string? ext = signature.Take(3).SequenceEqual(new byte[]{255,216,255}) ? ".jpg"
+                    : signature.Take(8).SequenceEqual(new byte[]{137,80,78,71,13,10,26,10}) ? ".png"
+                    : System.Text.Encoding.ASCII.GetString(signature,0,4) == "RIFF" && System.Text.Encoding.ASCII.GetString(signature,8,4) == "WEBP" ? ".webp" : null;
+                if (ext == null)
+                {
+                    TempData["Error"] = "Выберите JPG, PNG или WebP размером до 4 МБ.";
+                    return RedirectToAction(nameof(Settings));
+                }
+                var name = Guid.NewGuid().ToString("N") + ext;
+                uploads.Add((file, name));
+                setting.Value = "/uploads/" + name;
+                continue;
+            }
             if (!values.TryGetValue(setting.Key, out var value) || string.IsNullOrWhiteSpace(value) || value.Length > 8000)
             {
                 TempData["Error"] = "Заполните все настройки (не более 8000 символов).";
@@ -231,6 +256,12 @@ public class ContentController(CinemaDbContext db) : Controller
         }
 
         // Записываем накопленные изменения сущностей в SQLite.
+        foreach (var upload in uploads)
+        {
+            var directory = Directory.CreateDirectory(Path.Combine(env.WebRootPath, "uploads"));
+            await using var target = System.IO.File.Create(Path.Combine(directory.FullName, upload.Name));
+            await upload.File.CopyToAsync(target);
+        }
         await db.SaveChangesAsync();
         TempData["Success"] = "Настройки сохранены.";
         return RedirectToAction(nameof(Settings));

@@ -1,3 +1,4 @@
+@* Показывает форму регистрации. *@
 @* Данные для этой страницы готовит Controllers/AccountController.cs; Razor получает их через @model или ViewData. *@
 @* Тип данных, переданных контроллером при вызове View(...), указан после @model. *@
 @model RegisterModel
@@ -10,8 +11,8 @@
 <form asp-action="Register" method="post" class="panel form-panel">
 <div asp-validation-summary="All" class="validation">
 </div>
-<label asp-for="DisplayName">Ваше имя</label>
-<input asp-for="DisplayName" required maxlength="80" autocomplete="name" />
+<label asp-for="DisplayName">Имя</label>
+<input asp-for="DisplayName" required maxlength="80" placeholder="Как вас зовут?" autocomplete="name" />
 <label asp-for="Email">Электронная почта</label>
 <input asp-for="Email" type="email" required autocomplete="email" />
 <label asp-for="Password">Пароль</label>
